@@ -83,8 +83,8 @@ endif()
 FetchContent_Declare(
   libigl
   GIT_REPOSITORY https://github.com/libigl/libigl.git
-  # Include scalar-generic queries and closest-feature pseudonormal selection.
-  GIT_TAG e810369e42090e66fc805370f9969771e93b431f
+  # Merged scalar-generic queries and closest-feature pseudonormal selection.
+  GIT_TAG 465f3177027d48dc14937a96e94de1d08fb27104
   ${libigl_patch}
 )
 FetchContent_MakeAvailable(libigl)
