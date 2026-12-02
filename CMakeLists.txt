@@ -83,8 +83,8 @@ endif()
 FetchContent_Declare(
   libigl
   GIT_REPOSITORY https://github.com/libigl/libigl.git
-  # Merged scalar-generic queries and closest-feature pseudonormal selection.
-  GIT_TAG 465f3177027d48dc14937a96e94de1d08fb27104
+  # libigl main with exact ray, closest-feature, and signed-distance queries.
+  GIT_TAG 4f0f2dc489c9842d2f7940022d73e24b66baaf25
   ${libigl_patch}
 )
 FetchContent_MakeAvailable(libigl)
@@ -256,3 +256,5 @@ endif()
 if(LIBIGL_CYCODEBASE)
   pyigl_include("" "cycodebase")
 endif()
+
+
