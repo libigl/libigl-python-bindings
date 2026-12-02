@@ -86,7 +86,9 @@ def test_signed_distance_2d_and_bounds(dtype):
 def test_signed_distance_float_arithmetic():
     """Distinguish float arithmetic from double evaluation followed by a cast."""
     vertices, faces = tetrahedron(np.float32)
-    points = np.array([[-0.1, -0.4, -0.7]], dtype=np.float32)
+    # These inputs distinguish float from double evaluation for every summation
+    # order, both with and without fused multiply-add (as used on ARM).
+    points = np.array([[-0.2, -0.3, -0.5]], dtype=np.float32)
     distance, _, _, _ = igl.signed_distance(points, vertices, faces,
                                            igl.SIGNED_DISTANCE_TYPE_PSEUDONORMAL)
     expected = np.sqrt(np.sum(points[0]*points[0], dtype=np.float32))
