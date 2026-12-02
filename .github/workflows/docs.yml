@@ -13,6 +13,10 @@ on:
       - 'website/**'
       - '.github/workflows/docs.yml'
       - 'src/**'
+      - 'include/**'
+      - 'cmake/**'
+      - 'CMakeLists.txt'
+      - 'pyproject.toml'
   workflow_dispatch:
 
 permissions:
@@ -21,6 +25,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: 4
     steps:
       - uses: actions/checkout@v4
 
@@ -31,7 +37,7 @@ jobs:
       - name: Install the bindings and docs tooling
         run: |
           python -m pip install --upgrade pip
-          python -m pip install libigl
+          python -m pip install .
           python -m pip install -r website/requirements.txt
 
       - name: Fetch libigl headers and Doxygen index (for C++ cross-links)
