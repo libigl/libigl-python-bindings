@@ -143,3 +143,54 @@ The original python bindings were generated and maintained by
 
 The modern python bindings (since 2.5.4.dev0) can largely be blamed on
 [@alecjacobson](https://github.com/alecjacobson).
+
+## Exact ray and closest-point queries
+
+The `igl.predicates` module exposes exact ray hit classification/order and
+closest-feature selection. Signed distances retain an exact inside/on/outside
+sign; their magnitudes and positive barycentric values are approximate.
+For a closed, embedded, outward-oriented, vertex-manifold triangle mesh with
+nondegenerate faces:
+
+```python
+import igl
+from igl import predicates
+
+# V: (#V, 3) vertices; F: (#F, 3) triangle indices; P: (#P, 3) query points.
+B1, B2, leaf = igl.eytzinger_aabb(*igl.box_simplices(V, F))
+TT, TTi = igl.triangle_triangle_adjacency(F)
+exposure = predicates.exact_mesh_feature_exposure(V, F, TT, TTi)
+S, I, bary = predicates.approximate_signed_distance_exact_sign(
+    P, V, F, B1, B2, leaf, exposure)
+# The uncached overload takes TT, TTi in place of exposure.
+```
+
+`S < 0` means inside, `S > 0` outside, and `S == 0` exactly on the surface.
+`I` selects a triangle containing an exact globally closest point, with the
+lowest triangle index winning an exact tie. One, two, or three positive entries
+in a row of `bary` identify its exact vertex, open edge, or open face. This
+support and the sign of `S` survive underflow. Reconstruct approximate closest
+coordinates with `np.einsum('ij,ijk->ik', bary, V[F[I]])`.
+
+Reuse the tree and exposure for later batches; rebuild both after changing the
+mesh. Coordinates use float64 (float32 inputs promote exactly); indices use
+int64. Global mesh validity and cache freshness are caller preconditions.
+Exact arithmetic follows the C++ predicates' finite-input, exponent-range,
+round-to-nearest, and gradual-underflow contract. Extreme exponent spans can
+raise an exception; distance magnitudes may overflow. The batch wrapper releases
+the GIL and retains C++ parallelism; inputs must stay unchanged during a call.
+
+For unsigned queries, `predicates.point_mesh_closest_point(q, V, F, B1, B2, leaf)`
+returns `(distance, I, bary)` and supports degenerate triangles. The lower-level
+`exact_point_triangle_closest_feature`,
+`exact_point_triangle_squared_distance_compare`,
+`exact_point_mesh_closest_triangle`, and `exact_point_mesh_classify` functions
+are also available.
+
+`predicates.exact_ray_mesh_intersect(source, dir, V, F, B1, B2, leaf)` returns the
+first transverse hit's triangle index, or `-1`. Use `exact_ray_mesh_intersect_all`
+for an int64 array of all hit indices in exact near-to-far order. Omitting the
+tree builds one per call. Coplanar triangles are ignored and equal-distance
+hit order is unspecified. `exact_ray_triangle_intersect` and
+`exact_ray_triangle_hit_compare` expose the underlying predicates; the core
+`igl.eytzinger_aabb_ray_intersection` accepts Python predicate callbacks.

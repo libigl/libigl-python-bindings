@@ -83,9 +83,8 @@ endif()
 FetchContent_Declare(
   libigl
   GIT_REPOSITORY https://github.com/libigl/libigl.git
-  # libigl main, including igl::lazy_cage and core igl::progressive_hulls (moved
-  # to core in libigl PR #2558).
-  GIT_TAG c07f8586733378c163aae57f08c9da2ce5352fb9
+  # libigl main with exact ray, closest-feature, and signed-distance queries.
+  GIT_TAG 4f0f2dc489c9842d2f7940022d73e24b66baaf25
   ${libigl_patch}
 )
 FetchContent_MakeAvailable(libigl)
