@@ -210,8 +210,9 @@ function(pyigl_include prefix name)
         RUNTIME_OUTPUT_DIRECTORY_RELEASE "${output_dir}"
     )
     # WebAssembly stubs are generated inside Pyodide by the wheel repair step;
-    # the host Python used by CMake cannot import the target extensions.
-    if(NOT EMSCRIPTEN)
+    # the host Python used by CMake cannot import the target extensions, which
+    # holds for any cross build.
+    if(NOT EMSCRIPTEN AND NOT CMAKE_CROSSCOMPILING)
       set(PYI_OUTPUT "${output_dir}/${target_name}.pyi")
       nanobind_add_stub(
         ${target_name}_stub
